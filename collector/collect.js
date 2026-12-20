@@ -509,6 +509,7 @@ async function main() {
   console.log(
     `Collection complete in ${statusOutput.cycleDurationMs}ms -> Normal: ${summary.normal}, Warning: ${summary.warning}, Unknown: ${summary.unknown}`
   );
+  process.exit(0);
 }
 
 main().catch((err) => {
