@@ -1,0 +1,18 @@
+{
+  "schemaVersion": "1.0",
+  "updatedAt": "2026-12-20T14:00:00Z",
+  "maxEntries": 1000,
+  "events": [
+    {
+      "id": "evt_seed_init",
+      "timestamp": "2026-12-20T14:00:00Z",
+      "serviceId": "system",
+      "serviceName": "Collector Engine",
+      "categoryLabel": "System",
+      "fromStatus": "unknown",
+      "toStatus": "normal",
+      "severity": "ok",
+      "reason": "Dashboard initialized with 23 monitored Hong Kong & global services"
+    }
+  ]
+}
