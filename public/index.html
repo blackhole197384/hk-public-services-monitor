@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Public Services Monitoring · Hong Kong IT Operations Centre</title>
+  <link rel="stylesheet" href="./css/tokens.css" />
+  <link rel="stylesheet" href="./css/layout.css" />
+  <link rel="stylesheet" href="./css/animations.css" />
+</head>
+<body>
+  <div class="dashboard-shell">
+    <!-- 1. Dashboard Header (Q10) -->
+    <header class="top-header">
+      <div class="brand-block">
+        <div class="kicker-row">
+          <span class="kicker-label">IT OPERATIONS CENTRE</span>
+          <span class="version-pill">ZERO-SERVER MONITOR v1.0</span>
+          <span class="kiosk-pill" id="kioskModePill" hidden>KIOSK TV MODE</span>
+        </div>
+        <h1 class="dashboard-title">Public Services Monitoring</h1>
+        <p class="dashboard-subtitle">Hong Kong · Automated machine-readable feeds, ASN outage APIs &amp; synthetic probes · Single pane of glass</p>
+      </div>
+
+      <div class="header-controls">
+        <div class="hk-clock-box">
+          <div class="hk-clock-time tabular-nums" id="hkLiveClock">-- ---, --:--:--</div>
+          <div class="hk-clock-tz">Hong Kong (UTC+8)</div>
+        </div>
+
+        <div class="toolbar-buttons">
+          <button type="button" class="btn btn-audio-prompt" id="audioToggleBtn">
+            <span>Enable audio</span>
+          </button>
+          <button type="button" class="btn" id="manualRefreshBtn" title="Fetch latest status immediately">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+            <span>Refresh</span>
+          </button>
+          <button type="button" class="btn" id="fullscreenBtn" title="Toggle full-screen TV wallboard display">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+            <span>Fullscreen</span>
+          </button>
+          <button type="button" class="btn" id="openHistoryBtn" title="View service status change &amp; acknowledgement history">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <span>History</span>
+          </button>
+          <button type="button" class="btn" id="openSettingsBtn" title="Manage operators, refresh interval, sound &amp; alert drill">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span>Operators</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 2. KPI Summary Cards (Q10: Monitored, Normal, Warning, Unknown) -->
+    <section class="kpi-grid" aria-label="Service Status Summary">
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-value tabular-nums" id="kpiTotal">23</div>
+          <div class="kpi-label">Monitored Services</div>
+        </div>
+        <div class="kpi-icon-box kpi-icon-total" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-value tabular-nums" id="kpiNormal">23</div>
+          <div class="kpi-label">Normal</div>
+        </div>
+        <div class="kpi-icon-box kpi-icon-normal" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+      </div>
+
+      <div class="kpi-card" id="kpiWarningCard">
+        <div>
+          <div class="kpi-value tabular-nums" id="kpiWarning">0</div>
+          <div class="kpi-label">Warning</div>
+        </div>
+        <div class="kpi-icon-box kpi-icon-warning" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div>
+          <div class="kpi-value tabular-nums" id="kpiUnknown">0</div>
+          <div class="kpi-label">Unknown</div>
+        </div>
+        <div class="kpi-icon-box kpi-icon-unknown" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Collector Status, Last Refresh & Next Refresh Countdown Bar (Q7, Q10) -->
+    <section class="collector-bar" aria-label="Collector Status">
+      <div class="collector-bar-items">
+        <span class="meta-item">
+          <strong>Collector:</strong>
+          <span class="status-dot dot-ok" id="collectorDot"></span>
+          <span id="collectorStateText">GitHub Actions Online</span>
+        </span>
+        <span class="meta-item tabular-nums">
+          <strong>Last successful refresh:</strong>
+          <span id="lastRefreshTime">—</span>
+        </span>
+        <span class="meta-item tabular-nums">
+          <strong>Next refresh in:</strong>
+          <span id="nextRefreshCountdown">05:00</span>
+        </span>
+        <span class="meta-item">
+          <strong>Frequency:</strong>
+          <span id="refreshIntervalLabel">Every 5 minutes</span>
+        </span>
+      </div>
+      <div>
+        <span class="collection-error-pill" id="collectionErrorIndicator" hidden>Data Collection Error</span>
+        <span class="sim-active-pill" id="simActiveIndicator" hidden title="Click to exit alert drill simulation">⚡ Drill Simulation Active — Click to Clear</span>
+      </div>
+    </section>
+
+    <!-- 4. Conditional Active Alert & Stale Data Banners (Q5, Q7) -->
+    <div class="banners-stack" id="bannersStack"></div>
+
+    <!-- 5. 6 Category Panels Grid (Q2, Q8, Q9) -->
+    <main class="categories-grid" id="categoriesGrid" aria-label="Monitored Service Categories"></main>
+
+    <!-- 6. Footer -->
+    <footer class="dashboard-footer">
+      <span>Public Services Monitoring · v1.0 · Zero-Server GitHub Actions + GitHub Pages ($0/month)</span>
+      <span>Sources: Official RSS/JSON Feeds · IODA v2 ASN Outage API · Globalping &amp; HTTPS/IMAPS Probes</span>
+    </footer>
+  </div>
+
+  <!-- ======================================================================
+       MODAL 1: Alert Acknowledgement Popup (Q11: Select Operator -> Click Yes)
+       ====================================================================== -->
+  <div class="modal-backdrop" id="ackModalBackdrop" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="ackModalTitle">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title" id="ackModalTitle">Acknowledge Service Alert</h2>
+          <p class="modal-subtitle">Confirm operator acknowledgement to silence audible alarm and stop critical flashing.</p>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div class="alert-banner alert-banner-critical">
+          <strong id="ackServiceName">Service</strong>
+          <span id="ackServiceDetail">Disruption details</span>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="ackOperatorSelect">Select operator name</label>
+          <select class="form-select" id="ackOperatorSelect"></select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn" id="ackCancelBtn">Cancel</button>
+        <button type="button" class="btn btn-primary" id="ackConfirmYesBtn">Yes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL 2: Operator & System Settings Modal (Q4, Q6, Q11)
+       ====================================================================== -->
+  <div class="modal-backdrop" id="settingsModalBackdrop" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title" id="settingsModalTitle">Operator &amp; Dashboard Settings</h2>
+          <p class="modal-subtitle">Manage local operator roster, dashboard refresh interval, and audible alarm preferences.</p>
+        </div>
+      </div>
+
+      <div class="modal-tabs">
+        <button type="button" class="modal-tab active" data-settings-tab="operators">Operators</button>
+        <button type="button" class="modal-tab" data-settings-tab="monitoring">Refresh &amp; Sound</button>
+        <button type="button" class="modal-tab" data-settings-tab="drill">Alert Drill &amp; Sync</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Tab 1: Operator Roster CRUD (Matches Reference Screenshot) -->
+        <div data-settings-pane="operators">
+          <div class="operator-list" id="operatorRowsContainer"></div>
+          <div class="form-group" style="margin-top:0.9rem;">
+            <label class="form-label" for="newOperatorInput">New operator</label>
+            <input type="text" class="form-input" id="newOperatorInput" placeholder="Enter operator name (e.g. Jordan)" maxlength="40" />
+            <div>
+              <button type="button" class="btn" id="addOperatorBtn" style="margin-top:0.35rem;">Add operator</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Refresh Frequency & Sound Configuration -->
+        <div data-settings-pane="monitoring" hidden>
+          <div class="form-group">
+            <label class="form-label" for="settingRefreshSelect">Dashboard Refresh Frequency</label>
+            <select class="form-select" id="settingRefreshSelect">
+              <option value="60">Every 1 minute</option>
+              <option value="120">Every 2 minutes</option>
+              <option value="300">Every 5 minutes (Default)</option>
+              <option value="600">Every 10 minutes</option>
+              <option value="900">Every 15 minutes</option>
+              <option value="1800">Every 30 minutes</option>
+            </select>
+            <span class="form-hint">Controls how frequently this wallboard polls the latest collector status snapshot.</span>
+          </div>
+
+          <hr style="border:none;border-top:1px solid var(--border-light);width:100%;margin:0.85rem 0;" />
+
+          <div class="form-group" style="margin-bottom:0.75rem;">
+            <label style="display:flex;align-items:center;gap:0.5rem;font-weight:700;font-size:0.86rem;cursor:pointer;">
+              <input type="checkbox" id="settingAudioEnabled" checked />
+              <span>Enable Audible Sound Alerts (repeats until acknowledged)</span>
+            </label>
+          </div>
+
+          <div class="settings-row-grid">
+            <div class="form-group">
+              <label class="form-label" for="settingAudioTrigger">Sound Trigger Level</label>
+              <select class="form-select" id="settingAudioTrigger">
+                <option value="all_warnings">All Warnings (Degraded &amp; Critical)</option>
+                <option value="critical_only">Critical Outages Only</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="settingAudioRepeat">Alarm Repeat Cadence</label>
+              <select class="form-select" id="settingAudioRepeat">
+                <option value="5">Every 5 seconds</option>
+                <option value="8">Every 8 seconds (Default)</option>
+                <option value="15">Every 15 seconds</option>
+                <option value="30">Every 30 seconds</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-top:0.75rem;">
+            <label class="form-label" for="settingAudioVolume">Alert Volume: <span id="settingAudioVolumeLabel">75%</span></label>
+            <input type="range" id="settingAudioVolume" min="5" max="100" step="5" value="75" />
+            <div>
+              <button type="button" class="btn" id="testSoundBtn" style="margin-top:0.35rem;">🔊 Test Alert Sound</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 3: Alert Drill Simulation & JSON Backup/Sync -->
+        <div data-settings-pane="drill" hidden>
+          <div class="form-group">
+            <span class="form-label">Live Alert &amp; Acknowledgement Drill</span>
+            <span class="form-hint">Simulate a Critical + Warning outage locally to verify red card flashing, top alert banner, audible alarm loop, and operator acknowledgement workflow.</span>
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.35rem;">
+              <button type="button" class="btn btn-danger" id="simCriticalBtn">⚡ Simulate Critical Outage Drill</button>
+              <button type="button" class="btn" id="simClearBtn">Clear Simulation</button>
+            </div>
+          </div>
+
+          <hr style="border:none;border-top:1px solid var(--border-light);width:100%;margin:0.9rem 0;" />
+
+          <div class="form-group">
+            <span class="form-label">Multi-Screen Settings Backup &amp; Sync</span>
+            <span class="form-hint">Export operator roster and preferences as JSON to import onto other NOC TV wallboards.</span>
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.35rem;">
+              <button type="button" class="btn" id="exportSettingsBtn">Export Settings (JSON)</button>
+              <label class="btn" style="cursor:pointer;">
+                <span>Import Settings (JSON)</span>
+                <input type="file" id="importSettingsInput" accept="application/json" hidden />
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" id="closeSettingsBtn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL 3: Alert History & Audit Log Modal (Q13)
+       ====================================================================== -->
+  <div class="modal-backdrop" id="historyModalBackdrop" hidden>
+    <div class="modal-card modal-card-wide" role="dialog" aria-modal="true" aria-labelledby="historyModalTitle">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title" id="historyModalTitle">Service Status &amp; Acknowledgement History</h2>
+          <p class="modal-subtitle">Chronological audit trail of automated service transitions and local operator acknowledgements (Hong Kong Time UTC+8).</p>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div class="history-filters">
+          <select class="form-select" id="historyFilterCategory" aria-label="Filter by category">
+            <option value="all">All Categories</option>
+            <option value="Telecom">Telecom</option>
+            <option value="Mobile Network">Mobile Network</option>
+            <option value="Microsoft">Microsoft</option>
+            <option value="Cloud Platform">Cloud Platform</option>
+            <option value="Free Email">Free Email</option>
+            <option value="Social Media">Social Media</option>
+          </select>
+          <select class="form-select" id="historyFilterType" aria-label="Filter by event type">
+            <option value="all">All Event Types</option>
+            <option value="warning">Warnings &amp; Outages</option>
+            <option value="recovery">Recoveries (Normal)</option>
+            <option value="ack">Operator Acknowledgements</option>
+            <option value="unknown">Unknown / Collection Errors</option>
+          </select>
+          <button type="button" class="btn" id="exportHistoryCsvBtn" style="margin-left:auto;">Export CSV</button>
+        </div>
+
+        <div class="history-table-wrap">
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th>Time (HKT)</th>
+                <th>Service</th>
+                <th>Transition / Action</th>
+                <th>Summary</th>
+              </tr>
+            </thead>
+            <tbody id="historyTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" id="closeHistoryBtn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./js/icons.js"></script>
+  <script src="./js/storage.js"></script>
+  <script src="./js/clock.js"></script>
+  <script src="./js/audio.js"></script>
+  <script src="./js/renderer.js"></script>
+  <script src="./js/modals.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
