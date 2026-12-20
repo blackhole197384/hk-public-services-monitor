@@ -1,0 +1,335 @@
+[
+  {
+    "id": "pccw",
+    "name": "PCCW",
+    "category": "telecom",
+    "categoryLabel": "Telecom",
+    "logoKey": "pccw",
+    "providerType": "hk_asn",
+    "asns": [
+      4760,
+      3491
+    ],
+    "probeUrls": [
+      "https://www.hkt.com",
+      "https://www.netvigator.com"
+    ],
+    "referenceUrl": "https://radar.cloudflare.com/as4760"
+  },
+  {
+    "id": "hkbn",
+    "name": "HKBN",
+    "category": "telecom",
+    "categoryLabel": "Telecom",
+    "logoKey": "hkbn",
+    "providerType": "hk_asn",
+    "asns": [
+      9269,
+      10103
+    ],
+    "probeUrls": [
+      "https://www.hkbn.net"
+    ],
+    "referenceUrl": "https://radar.cloudflare.com/as9269"
+  },
+  {
+    "id": "hgc",
+    "name": "HGC",
+    "category": "telecom",
+    "categoryLabel": "Telecom",
+    "logoKey": "hgc",
+    "providerType": "hk_asn",
+    "asns": [
+      9304
+    ],
+    "probeUrls": [
+      "https://www.hgc.com.hk"
+    ],
+    "referenceUrl": "https://radar.cloudflare.com/as9304"
+  },
+  {
+    "id": "smartone",
+    "name": "SmarTone",
+    "category": "mobile",
+    "categoryLabel": "Mobile Network",
+    "logoKey": "smartone",
+    "providerType": "hk_asn",
+    "asns": [
+      17924
+    ],
+    "probeUrls": [
+      "https://www.smartone.com"
+    ],
+    "referenceUrl": "https://radar.cloudflare.com/as17924"
+  },
+  {
+    "id": "3hk",
+    "name": "3HK",
+    "category": "mobile",
+    "categoryLabel": "Mobile Network",
+    "logoKey": "3hk",
+    "providerType": "hk_asn",
+    "asns": [
+      10118
+    ],
+    "probeUrls": [
+      "https://web.three.com.hk"
+    ],
+    "referenceUrl": "https://radar.cloudflare.com/as10118"
+  },
+  {
+    "id": "csl",
+    "name": "CSL",
+    "category": "mobile",
+    "categoryLabel": "Mobile Network",
+    "logoKey": "csl",
+    "providerType": "hk_asn",
+    "asns": [
+      23875,
+      4760
+    ],
+    "probeUrls": [
+      "https://www.hkcsl.com"
+    ],
+    "referenceUrl": "https://radar.cloudflare.com/as23875"
+  },
+  {
+    "id": "cmhk",
+    "name": "China Mobile HK",
+    "category": "mobile",
+    "categoryLabel": "Mobile Network",
+    "logoKey": "cmhk",
+    "providerType": "hk_asn",
+    "asns": [
+      9231
+    ],
+    "probeUrls": [
+      "https://www.hk.chinamobile.com"
+    ],
+    "referenceUrl": "https://radar.cloudflare.com/as9231"
+  },
+  {
+    "id": "m365",
+    "name": "M365",
+    "category": "microsoft",
+    "categoryLabel": "Microsoft",
+    "logoKey": "m365",
+    "providerType": "microsoft",
+    "msProduct": "m365",
+    "probeUrls": [
+      "https://login.microsoftonline.com/common/v2.0/.well-known/openid-configuration",
+      "https://portal.office.com"
+    ],
+    "referenceUrl": "https://status.cloud.microsoft/"
+  },
+  {
+    "id": "teams",
+    "name": "Teams",
+    "category": "microsoft",
+    "categoryLabel": "Microsoft",
+    "logoKey": "teams",
+    "providerType": "microsoft",
+    "msProduct": "teams",
+    "probeUrls": [
+      "https://teams.microsoft.com"
+    ],
+    "referenceUrl": "https://status.cloud.microsoft/"
+  },
+  {
+    "id": "copilot",
+    "name": "Copilot",
+    "category": "microsoft",
+    "categoryLabel": "Microsoft",
+    "logoKey": "copilot",
+    "providerType": "microsoft",
+    "msProduct": "copilot",
+    "probeUrls": [
+      "https://copilot.microsoft.com"
+    ],
+    "referenceUrl": "https://status.cloud.microsoft/"
+  },
+  {
+    "id": "onedrive",
+    "name": "OneDrive",
+    "category": "microsoft",
+    "categoryLabel": "Microsoft",
+    "logoKey": "onedrive",
+    "providerType": "microsoft",
+    "msProduct": "onedrive",
+    "probeUrls": [
+      "https://onedrive.live.com"
+    ],
+    "referenceUrl": "https://status.cloud.microsoft/"
+  },
+  {
+    "id": "aws",
+    "name": "AWS",
+    "category": "cloud",
+    "categoryLabel": "Cloud Platform",
+    "logoKey": "aws",
+    "providerType": "aws",
+    "feedUrl": "https://status.aws.amazon.com/rss/ap-east-1.rss",
+    "probeUrls": [
+      "https://aws.amazon.com",
+      "https://health.aws.amazon.com/health/status"
+    ],
+    "referenceUrl": "https://health.aws.amazon.com/health/status"
+  },
+  {
+    "id": "azure",
+    "name": "Azure",
+    "category": "cloud",
+    "categoryLabel": "Cloud Platform",
+    "logoKey": "azure",
+    "providerType": "azure",
+    "feedUrl": "https://rssfeed.azure.status.microsoft/en-us/status/feed/",
+    "probeUrls": [
+      "https://azure.microsoft.com"
+    ],
+    "referenceUrl": "https://azure.status.microsoft/"
+  },
+  {
+    "id": "gcp",
+    "name": "Google Cloud",
+    "category": "cloud",
+    "categoryLabel": "Cloud Platform",
+    "logoKey": "gcp",
+    "providerType": "gcp",
+    "feedUrl": "https://status.cloud.google.com/incidents.json",
+    "probeUrls": [
+      "https://cloud.google.com"
+    ],
+    "referenceUrl": "https://status.cloud.google.com/"
+  },
+  {
+    "id": "google",
+    "name": "Google",
+    "category": "cloud",
+    "categoryLabel": "Cloud Platform",
+    "logoKey": "google",
+    "providerType": "google_search",
+    "feedUrl": "https://status.search.google.com/incidents.json",
+    "probeUrls": [
+      "https://www.google.com.hk",
+      "https://www.google.com"
+    ],
+    "referenceUrl": "https://status.search.google.com/"
+  },
+  {
+    "id": "cloudflare",
+    "name": "Cloudflare",
+    "category": "cloud",
+    "categoryLabel": "Cloud Platform",
+    "logoKey": "cloudflare",
+    "providerType": "cloudflare",
+    "feedUrl": "https://www.cloudflarestatus.com/api/v2/summary.json",
+    "probeUrls": [
+      "https://1.1.1.1"
+    ],
+    "referenceUrl": "https://www.cloudflarestatus.com/"
+  },
+  {
+    "id": "gmail",
+    "name": "Gmail",
+    "category": "email",
+    "categoryLabel": "Free Email",
+    "logoKey": "gmail",
+    "providerType": "gworkspace",
+    "productKeyword": "Gmail",
+    "feedUrl": "https://www.google.com/appsstatus/dashboard/incidents.json",
+    "probeUrls": [
+      "https://mail.google.com"
+    ],
+    "tlsHost": "imap.gmail.com",
+    "tlsPort": 993,
+    "referenceUrl": "https://www.google.com/appsstatus/dashboard/"
+  },
+  {
+    "id": "yahoo_mail",
+    "name": "Yahoo Mail",
+    "category": "email",
+    "categoryLabel": "Free Email",
+    "logoKey": "yahoo",
+    "providerType": "email_probe",
+    "globalpingTarget": "mail.yahoo.com",
+    "probeUrls": [
+      "https://mail.yahoo.com",
+      "https://login.yahoo.com"
+    ],
+    "tlsHost": "imap.mail.yahoo.com",
+    "tlsPort": 993,
+    "referenceUrl": "https://mail.yahoo.com/"
+  },
+  {
+    "id": "hotmail",
+    "name": "Hotmail",
+    "category": "email",
+    "categoryLabel": "Free Email",
+    "logoKey": "hotmail",
+    "providerType": "microsoft",
+    "msProduct": "outlook",
+    "probeUrls": [
+      "https://outlook.live.com"
+    ],
+    "tlsHost": "outlook.office365.com",
+    "tlsPort": 993,
+    "referenceUrl": "https://status.cloud.microsoft/"
+  },
+  {
+    "id": "whatsapp",
+    "name": "WhatsApp",
+    "category": "social",
+    "categoryLabel": "Social Media",
+    "logoKey": "whatsapp",
+    "providerType": "meta",
+    "metaKeyword": "WhatsApp",
+    "globalpingTarget": "web.whatsapp.com",
+    "probeUrls": [
+      "https://web.whatsapp.com",
+      "https://www.whatsapp.com"
+    ],
+    "referenceUrl": "https://metastatus.com/"
+  },
+  {
+    "id": "instagram",
+    "name": "Instagram",
+    "category": "social",
+    "categoryLabel": "Social Media",
+    "logoKey": "instagram",
+    "providerType": "meta",
+    "metaKeyword": "Instagram",
+    "globalpingTarget": "www.instagram.com",
+    "probeUrls": [
+      "https://www.instagram.com"
+    ],
+    "referenceUrl": "https://metastatus.com/"
+  },
+  {
+    "id": "facebook",
+    "name": "Facebook",
+    "category": "social",
+    "categoryLabel": "Social Media",
+    "logoKey": "facebook",
+    "providerType": "meta",
+    "metaKeyword": "Facebook",
+    "globalpingTarget": "www.facebook.com",
+    "probeUrls": [
+      "https://www.facebook.com"
+    ],
+    "referenceUrl": "https://metastatus.com/"
+  },
+  {
+    "id": "threads",
+    "name": "Threads",
+    "category": "social",
+    "categoryLabel": "Social Media",
+    "logoKey": "threads",
+    "providerType": "meta",
+    "metaKeyword": "Threads",
+    "globalpingTarget": "www.threads.net",
+    "probeUrls": [
+      "https://www.threads.net"
+    ],
+    "referenceUrl": "https://metastatus.com/"
+  }
+]
