@@ -97,7 +97,7 @@ function probeTlsPort(host, port = 993, timeoutMs = 7000) {
       { host, port, servername: host, rejectUnauthorized: true },
       () => {
         const latencyMs = Date.now() - started;
-        socket.end();
+        socket.destroy();
         finish({ ok: true, latencyMs, errorCode: null });
       }
     );
