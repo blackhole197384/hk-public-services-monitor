@@ -884,3 +884,16 @@
     border-right: none;
   }
 }
+
+/* Ensure hidden pills never display due to inline-flex specificity */
+.collection-error-pill[hidden],
+.sim-active-pill[hidden],
+.kiosk-pill[hidden] {
+  display: none !important;
+}
+
+.history-count-label {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
