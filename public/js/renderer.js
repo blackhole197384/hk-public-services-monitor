@@ -90,18 +90,16 @@ window.MonitorRenderer = (function () {
       simBadgeEl.hidden = !appState.simulationMode;
     }
 
-    // 3. Top Alert & Stale Data Banners
+    // 3. Top Alert & Stale Data Banners (No Acknowledge Button)
     const bannersEl = document.getElementById('bannersStack');
     const bannerHtmlParts = [];
 
-    const unacknowledgedWarnings = services.filter(
-      (s) => s.status === 'warning' && !MonitorStorage.getAcknowledgement(appState.settings, s)
-    );
+    const activeWarnings = services.filter((s) => s.status === 'warning');
 
-    if (unacknowledgedWarnings.length > 0) {
-      const hasCrit = unacknowledgedWarnings.some((s) => s.severity === 'critical');
+    if (activeWarnings.length > 0) {
+      const hasCrit = activeWarnings.some((s) => s.severity === 'critical');
       const cls = hasCrit ? 'alert-banner alert-banner-critical' : 'alert-banner alert-banner-warning';
-      const rows = unacknowledgedWarnings.map((svc) => {
+      const rows = activeWarnings.map((svc) => {
         const dotCls = svc.severity === 'critical' ? 'status-dot dot-crit flash-critical-dot' : 'status-dot dot-warn';
         const sevTag = svc.severity === 'critical' ? 'CRITICAL' : 'WARNING';
         return `<div class="alert-banner-row">
@@ -111,13 +109,12 @@ window.MonitorRenderer = (function () {
             <span>(${escapeHtml(svc.categoryLabel)}) — ${escapeHtml(svc.message || 'Disruption reported')}</span>
             <span class="tabular-nums">· Checked ${escapeHtml(MonitorClock.formatHkTimestamp(svc.checkedAt))}</span>
           </div>
-          <button type="button" class="btn-ack-inline" data-ack-service="${escapeHtml(svc.id)}">Acknowledge</button>
         </div>`;
       }).join('');
       bannerHtmlParts.push(`<div class="${cls}" role="alert">${rows}</div>`);
     }
 
-    // Stale Data Warning check (Q7)
+    // Stale Data Warning check
     const generatedMs = payload && payload.generatedAt ? Date.parse(payload.generatedAt) : 0;
     const staleThresholdMs = Math.max(appState.settings.refreshIntervalSeconds * 2 * 1000, 15 * 60 * 1000);
     const isSnapshotStale = generatedMs > 0 && (Date.now() - generatedMs > staleThresholdMs);
@@ -167,8 +164,8 @@ window.MonitorRenderer = (function () {
     const gridEl = document.getElementById('categoriesGrid');
     const panelsHtml = CATEGORY_ORDER.map((cat) => {
       const catServices = services.filter((s) => s.category === cat.key);
-      const hasCrit = catServices.some((s) => s.status === 'warning' && s.severity === 'critical' && !MonitorStorage.getAcknowledgement(appState.settings, s));
-      const hasWarn = catServices.some((s) => s.status === 'warning' && !MonitorStorage.getAcknowledgement(appState.settings, s));
+      const hasCrit = catServices.some((s) => s.status === 'warning' && s.severity === 'critical');
+      const hasWarn = catServices.some((s) => s.status === 'warning');
 
       const panelCls = [
         'category-panel',
@@ -176,7 +173,6 @@ window.MonitorRenderer = (function () {
       ].filter(Boolean).join(' ');
 
       const cardsHtml = catServices.map((svc) => {
-        const ack = MonitorStorage.getAcknowledgement(appState.settings, svc);
         let cardCls = 'service-card';
         let badgeCls = 'status-badge status-badge-normal';
         let dotCls = 'status-dot dot-ok';
@@ -185,15 +181,14 @@ window.MonitorRenderer = (function () {
         if (svc.status === 'warning') {
           statusLabel = 'WARNING';
           if (svc.severity === 'critical') {
-            cardCls += ' card-status-critical';
+            cardCls += ' card-status-critical card-unacknowledged-highlight';
             badgeCls = 'status-badge status-badge-critical';
-            dotCls = ack ? 'status-dot dot-crit' : 'status-dot dot-crit flash-critical-dot';
+            dotCls = 'status-dot dot-crit flash-critical-dot';
           } else {
-            cardCls += ' card-status-warning';
+            cardCls += ' card-status-warning card-unacknowledged-highlight';
             badgeCls = 'status-badge status-badge-warning';
             dotCls = 'status-dot dot-warn';
           }
-          cardCls += ack ? ' card-acknowledged' : ' card-unacknowledged-highlight';
         } else if (svc.status === 'unknown') {
           statusLabel = 'UNKNOWN';
           cardCls += ' card-status-unknown';
@@ -201,7 +196,6 @@ window.MonitorRenderer = (function () {
           dotCls = 'status-dot dot-unknown';
         }
 
-        // Metadata line (Q7, Q8)
         let metaText = `Checked: ${MonitorClock.formatHkTimestamp(svc.checkedAt)}`;
         if (svc.status === 'unknown') {
           const lk = svc.lastKnownStatus ? svc.lastKnownStatus.toUpperCase() : 'N/A';
@@ -211,27 +205,17 @@ window.MonitorRenderer = (function () {
           metaText += ` · ${svc.message}`;
         }
 
-        const ackBadgeHtml = ack
-          ? `<span class="ack-badge">✓ ACK · ${escapeHtml(ack.operatorName)} ${escapeHtml(MonitorClock.formatHkShortTime(ack.acknowledgedAt))}</span>`
-          : '';
-
-        const ackBtnHtml = (svc.status === 'warning' && !ack)
-          ? `<button type="button" class="btn-card-ack" data-ack-service="${escapeHtml(svc.id)}">Ack</button>`
-          : '';
-
         return `<div class="${cardCls}" data-service-id="${escapeHtml(svc.id)}">
           <div class="service-left">
             <div class="service-logo" aria-hidden="true">${MonitorIcons.getServiceLogo(svc.logoKey, svc.name)}</div>
             <div class="service-info">
               <div class="service-name-row">
                 <span class="service-name">${escapeHtml(svc.name)}</span>
-                ${ackBadgeHtml}
               </div>
               <div class="service-meta tabular-nums" title="${escapeHtml(metaText)}">${escapeHtml(metaText)}</div>
             </div>
           </div>
           <div class="service-right">
-            ${ackBtnHtml}
             <span class="${badgeCls}">
               <span class="${dotCls}"></span>
               <span>${statusLabel}</span>
@@ -254,7 +238,7 @@ window.MonitorRenderer = (function () {
     }).join('');
 
     gridEl.innerHTML = panelsHtml;
-    return unacknowledgedWarnings;
+    return activeWarnings;
   }
 
   return {
