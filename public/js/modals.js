@@ -1,13 +1,11 @@
 /* ==========================================================================
    Modal Controllers:
-   1. Operator Alert Acknowledgement Popup (Dropdown -> Yes) (Q11)
-   2. Operator & Dashboard Settings Modal (Add/Rename/Remove + Refresh + Sound)
-   3. Alert History & Audit Log Modal (Status Changes + CSV Export) (Q13)
+   1. Setting Modal (Refresh Frequency, Sound Alerts, Alert Drill & Sync)
+   2. Service Status History Modal (Default: Last 2 Days, Descending Order)
    ========================================================================== */
 window.MonitorModals = (function () {
-  let pendingAckServiceId = null;
-  let renamingIndex = null;
-  let confirmingRemoveIndex = null;
+  const TWO_DAYS_MS = 48 * 60 * 60 * 1000;
+  const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 
   function openModal(id) {
     const el = document.getElementById(id);
@@ -17,113 +15,6 @@ window.MonitorModals = (function () {
   function closeModal(id) {
     const el = document.getElementById(id);
     if (el) el.hidden = true;
-  }
-
-  // 1. Alert Acknowledgement Modal (Q11)
-  function openAckModal(svc, appState) {
-    if (!svc) return;
-    pendingAckServiceId = svc.id;
-    document.getElementById('ackServiceName').textContent = `${svc.name} (${svc.categoryLabel})`;
-    document.getElementById('ackServiceDetail').textContent = svc.message || 'Service disruption reported';
-
-    const selectEl = document.getElementById('ackOperatorSelect');
-    const operators = appState.settings.operators.length > 0
-      ? appState.settings.operators
-      : ['Operator'];
-
-    selectEl.innerHTML = operators
-      .map((op) => `<option value="${MonitorRenderer.escapeHtml(op)}">${MonitorRenderer.escapeHtml(op)}</option>`)
-      .join('');
-
-    openModal('ackModalBackdrop');
-    selectEl.focus();
-  }
-
-  // 2. Operator & System Settings Modal (Q4, Q6, Q11)
-  function renderOperatorsList(appState, onChange) {
-    const container = document.getElementById('operatorRowsContainer');
-    if (!container) return;
-
-    const ops = appState.settings.operators;
-    if (ops.length === 0) {
-      container.innerHTML = '<p class="form-hint">No operators configured. Add an operator below.</p>';
-      return;
-    }
-
-    container.innerHTML = ops.map((name, idx) => {
-      if (renamingIndex === idx) {
-        return `<div class="operator-row">
-          <input type="text" class="form-input" id="renameInput_${idx}" value="${MonitorRenderer.escapeHtml(name)}" style="max-width:14rem;" maxlength="40" />
-          <button type="button" class="btn btn-primary" data-op-save="${idx}">Save</button>
-          <button type="button" class="btn" data-op-cancel>Cancel</button>
-        </div>`;
-      }
-      const removeBtn = confirmingRemoveIndex === idx
-        ? `<button type="button" class="btn btn-danger" data-op-confirm-remove="${idx}">Confirm Remove</button>
-           <button type="button" class="btn" data-op-cancel>Cancel</button>`
-        : `<button type="button" class="btn" data-op-remove="${idx}" ${ops.length <= 1 ? 'disabled title="At least one operator is required"' : ''}>Remove</button>`;
-
-      return `<div class="operator-row">
-        <span class="operator-name-label">${MonitorRenderer.escapeHtml(name)}</span>
-        <button type="button" class="btn" data-op-rename="${idx}">Rename</button>
-        ${removeBtn}
-      </div>`;
-    }).join('');
-
-    // Wire row events
-    container.querySelectorAll('[data-op-rename]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        renamingIndex = Number(btn.getAttribute('data-op-rename'));
-        confirmingRemoveIndex = null;
-        renderOperatorsList(appState, onChange);
-        const inp = document.getElementById(`renameInput_${renamingIndex}`);
-        if (inp) inp.focus();
-      });
-    });
-
-    container.querySelectorAll('[data-op-save]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const idx = Number(btn.getAttribute('data-op-save'));
-        const inp = document.getElementById(`renameInput_${idx}`);
-        const val = inp ? inp.value.trim() : '';
-        if (val) {
-          appState.settings.operators[idx] = val;
-          MonitorStorage.save(appState.settings);
-          renamingIndex = null;
-          renderOperatorsList(appState, onChange);
-          onChange();
-        }
-      });
-    });
-
-    container.querySelectorAll('[data-op-remove]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        confirmingRemoveIndex = Number(btn.getAttribute('data-op-remove'));
-        renamingIndex = null;
-        renderOperatorsList(appState, onChange);
-      });
-    });
-
-    container.querySelectorAll('[data-op-confirm-remove]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const idx = Number(btn.getAttribute('data-op-confirm-remove'));
-        if (appState.settings.operators.length > 1) {
-          appState.settings.operators.splice(idx, 1);
-          MonitorStorage.save(appState.settings);
-        }
-        confirmingRemoveIndex = null;
-        renderOperatorsList(appState, onChange);
-        onChange();
-      });
-    });
-
-    container.querySelectorAll('[data-op-cancel]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        renamingIndex = null;
-        confirmingRemoveIndex = null;
-        renderOperatorsList(appState, onChange);
-      });
-    });
   }
 
   function populateSettingsControls(appState) {
@@ -136,10 +27,22 @@ window.MonitorModals = (function () {
     document.getElementById('settingAudioVolumeLabel').textContent = `${volPct}%`;
   }
 
-  // 3. Alert History & Audit Log Modal (Q13)
-  function getMergedHistory(remoteHistoryEvents, localAckEvents) {
-    const remote = (remoteHistoryEvents || []).map((e) => ({
+  function getFilteredDescendingHistory(appState) {
+    const rangeFilter = document.getElementById('historyFilterRange').value;
+    const catFilter = document.getElementById('historyFilterCategory').value;
+    const typeFilter = document.getElementById('historyFilterType').value;
+
+    const nowMs = Date.now();
+    let cutoffMs = 0;
+    if (rangeFilter === '48h') {
+      cutoffMs = nowMs - TWO_DAYS_MS;
+    } else if (rangeFilter === '24h') {
+      cutoffMs = nowMs - ONE_DAY_MS;
+    }
+
+    const mapped = (appState.remoteHistory || []).map((e) => ({
       timestamp: e.timestamp,
+      tsMs: Date.parse(e.timestamp || 0) || 0,
       serviceName: e.serviceName || e.serviceId,
       categoryLabel: e.categoryLabel || '—',
       eventType: e.toStatus === 'normal' ? 'recovery' : (e.toStatus === 'warning' ? 'warning' : 'unknown'),
@@ -147,35 +50,31 @@ window.MonitorModals = (function () {
       detail: e.reason || ''
     }));
 
-    const acks = (localAckEvents || []).map((a) => ({
-      timestamp: a.timestamp,
-      serviceName: a.serviceName || a.serviceId,
-      categoryLabel: a.categoryLabel || '—',
-      eventType: 'ack',
-      badge: `ACKNOWLEDGED (${a.operatorName})`,
-      detail: a.reason || ''
-    }));
-
-    return [...remote, ...acks].sort((a, b) => Date.parse(b.timestamp || 0) - Date.parse(a.timestamp || 0));
+    return mapped
+      .filter((row) => {
+        if (cutoffMs > 0 && row.tsMs > 0 && row.tsMs < cutoffMs) return false;
+        if (catFilter !== 'all' && row.categoryLabel !== catFilter) return false;
+        if (typeFilter !== 'all' && row.eventType !== typeFilter) return false;
+        return true;
+      })
+      .sort((a, b) => b.tsMs - a.tsMs); // Strictly descending (newest first)
   }
 
   function renderHistoryTable(appState) {
-    const catFilter = document.getElementById('historyFilterCategory').value;
-    const typeFilter = document.getElementById('historyFilterType').value;
     const tbody = document.getElementById('historyTableBody');
+    const countLabel = document.getElementById('historyCountLabel');
+    const rows = getFilteredDescendingHistory(appState);
 
-    const merged = getMergedHistory(appState.remoteHistory, appState.settings.localAckHistory).filter((row) => {
-      if (catFilter !== 'all' && row.categoryLabel !== catFilter) return false;
-      if (typeFilter !== 'all' && row.eventType !== typeFilter) return false;
-      return true;
-    });
+    if (countLabel) {
+      countLabel.textContent = `${rows.length} ${rows.length === 1 ? 'record' : 'records'} · Newest first`;
+    }
 
-    if (merged.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:1.2rem;">No matching history events recorded yet.</td></tr>';
+    if (rows.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:1.2rem;">No matching status changes recorded in this time window.</td></tr>';
       return;
     }
 
-    tbody.innerHTML = merged.map((r) => `<tr>
+    tbody.innerHTML = rows.map((r) => `<tr>
       <td class="tabular-nums" style="white-space:nowrap;">${MonitorRenderer.escapeHtml(MonitorClock.formatHkTimestamp(r.timestamp))}</td>
       <td><strong>${MonitorRenderer.escapeHtml(r.serviceName)}</strong><br/><span style="color:var(--text-muted);font-size:0.7rem;">${MonitorRenderer.escapeHtml(r.categoryLabel)}</span></td>
       <td><strong>${MonitorRenderer.escapeHtml(r.badge)}</strong></td>
@@ -184,10 +83,10 @@ window.MonitorModals = (function () {
   }
 
   function exportHistoryCsv(appState) {
-    const merged = getMergedHistory(appState.remoteHistory, appState.settings.localAckHistory);
-    const header = ['Timestamp_HKT', 'Timestamp_UTC', 'Service', 'Category', 'Transition_Or_Action', 'Details'];
+    const rows = getFilteredDescendingHistory(appState);
+    const header = ['Timestamp_HKT', 'Timestamp_UTC', 'Service', 'Category', 'Status_Transition', 'Details'];
     const lines = [header.join(',')];
-    for (const r of merged) {
+    for (const r of rows) {
       const cols = [
         MonitorClock.formatHkTimestamp(r.timestamp),
         r.timestamp || '',
@@ -202,7 +101,7 @@ window.MonitorModals = (function () {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `hk-public-services-alert-history-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `hk-public-services-history-2days-${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   }
@@ -221,21 +120,6 @@ window.MonitorModals = (function () {
       }
     });
 
-    // Acknowledge modal buttons
-    document.getElementById('ackConfirmYesBtn').addEventListener('click', () => {
-      const op = document.getElementById('ackOperatorSelect').value;
-      if (pendingAckServiceId && op) {
-        callbacks.onAcknowledge(pendingAckServiceId, op);
-      }
-      pendingAckServiceId = null;
-      closeModal('ackModalBackdrop');
-    });
-
-    document.getElementById('ackCancelBtn').addEventListener('click', () => {
-      pendingAckServiceId = null;
-      closeModal('ackModalBackdrop');
-    });
-
     // Settings modal tabs
     document.querySelectorAll('[data-settings-tab]').forEach((tabBtn) => {
       tabBtn.addEventListener('click', () => {
@@ -247,39 +131,14 @@ window.MonitorModals = (function () {
       });
     });
 
-    // Open Settings button
+    // Open Setting modal
     document.getElementById('openSettingsBtn').addEventListener('click', () => {
-      renamingIndex = null;
-      confirmingRemoveIndex = null;
-      renderOperatorsList(appState, callbacks.onSettingsUpdated);
       populateSettingsControls(appState);
       openModal('settingsModalBackdrop');
     });
 
     document.getElementById('closeSettingsBtn').addEventListener('click', () => {
       closeModal('settingsModalBackdrop');
-    });
-
-    // Add Operator
-    const addOpHandler = () => {
-      const inp = document.getElementById('newOperatorInput');
-      const name = inp.value.trim();
-      if (!name) return;
-      if (!appState.settings.operators.includes(name)) {
-        appState.settings.operators.push(name);
-        MonitorStorage.save(appState.settings);
-        renderOperatorsList(appState, callbacks.onSettingsUpdated);
-        callbacks.onSettingsUpdated();
-      }
-      inp.value = '';
-      inp.focus();
-    };
-    document.getElementById('addOperatorBtn').addEventListener('click', addOpHandler);
-    document.getElementById('newOperatorInput').addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        addOpHandler();
-      }
     });
 
     // Refresh & Audio settings handlers
@@ -337,7 +196,7 @@ window.MonitorModals = (function () {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'hk-monitor-operator-settings.json';
+      a.download = 'hk-monitor-settings.json';
       a.click();
       URL.revokeObjectURL(url);
     });
@@ -349,9 +208,6 @@ window.MonitorModals = (function () {
       reader.onload = () => {
         try {
           const imported = JSON.parse(String(reader.result));
-          if (Array.isArray(imported.operators) && imported.operators.length > 0) {
-            appState.settings.operators = imported.operators;
-          }
           if (imported.refreshIntervalSeconds) {
             appState.settings.refreshIntervalSeconds = Number(imported.refreshIntervalSeconds);
           }
@@ -359,7 +215,6 @@ window.MonitorModals = (function () {
             appState.settings.audio = { ...appState.settings.audio, ...imported.audio };
           }
           MonitorStorage.save(appState.settings);
-          renderOperatorsList(appState, callbacks.onSettingsUpdated);
           populateSettingsControls(appState);
           callbacks.onRefreshIntervalChanged();
         } catch (_) {
@@ -369,7 +224,7 @@ window.MonitorModals = (function () {
       reader.readAsText(file);
     });
 
-    // History Modal
+    // History Modal (defaults to Last 2 Days, descending order)
     document.getElementById('openHistoryBtn').addEventListener('click', async () => {
       await callbacks.onLoadHistory();
       renderHistoryTable(appState);
@@ -380,13 +235,13 @@ window.MonitorModals = (function () {
       closeModal('historyModalBackdrop');
     });
 
+    document.getElementById('historyFilterRange').addEventListener('change', () => renderHistoryTable(appState));
     document.getElementById('historyFilterCategory').addEventListener('change', () => renderHistoryTable(appState));
     document.getElementById('historyFilterType').addEventListener('change', () => renderHistoryTable(appState));
     document.getElementById('exportHistoryCsvBtn').addEventListener('click', () => exportHistoryCsv(appState));
   }
 
   return {
-    init,
-    openAckModal
+    init
   };
 })();
