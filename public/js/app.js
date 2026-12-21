@@ -30,7 +30,6 @@
 
   let countdownSeconds = appState.settings.refreshIntervalSeconds;
   let isFetching = false;
-  let lastManualRefreshMs = 0;
 
   function applySimulationOverlay(basePayload) {
     if (!basePayload) return null;
@@ -74,9 +73,8 @@
 
     if (!appState.activePayload) return;
 
-    MonitorStorage.pruneResolvedAcknowledgements(appState.settings, appState.activePayload.services);
-    const unackedWarnings = MonitorRenderer.renderDashboard(appState.activePayload, appState, fetchHealth);
-    MonitorAudio.syncAlertLoop(unackedWarnings, appState.settings.audio);
+    const activeWarnings = MonitorRenderer.renderDashboard(appState.activePayload, appState, fetchHealth);
+    MonitorAudio.syncAlertLoop(activeWarnings, appState.settings.audio);
   }
 
   async function fetchHistoryData() {
@@ -93,11 +91,9 @@
     }
   }
 
-  async function pollStatus(isManual = false) {
+  async function pollStatus() {
     if (isFetching) return;
     isFetching = true;
-    const refreshBtn = document.getElementById('manualRefreshBtn');
-    if (refreshBtn) refreshBtn.classList.add('spin-active');
 
     try {
       const controller = new AbortController();
@@ -127,16 +123,12 @@
       fetchHealth.consecutiveFailures += 1;
       const errCode = err.name === 'AbortError' ? 'FETCH_TIMEOUT' : (err.message || 'NETWORK_OFFLINE');
       fetchHealth.fetchError = errCode;
-      // Automatic exponential retry backoff: 15s -> 30s -> 60s
       const retrySec = Math.min(60, 15 * Math.pow(2, fetchHealth.consecutiveFailures - 1));
       fetchHealth.retryInSeconds = retrySec;
       countdownSeconds = retrySec;
       refreshView();
     } finally {
       isFetching = false;
-      if (refreshBtn) {
-        setTimeout(() => refreshBtn.classList.remove('spin-active'), 350);
-      }
     }
   }
 
@@ -156,17 +148,6 @@
       }
     }, { passive: true });
 
-    // Delegate Acknowledge button clicks (from Top Banner or Service Card)
-    document.addEventListener('click', (e) => {
-      const ackBtn = e.target.closest('[data-ack-service]');
-      if (!ackBtn || !appState.activePayload) return;
-      const serviceId = ackBtn.getAttribute('data-ack-service');
-      const svc = appState.activePayload.services.find((s) => s.id === serviceId);
-      if (svc) {
-        MonitorModals.openAckModal(svc, appState);
-      }
-    });
-
     // Clear simulation badge click
     const simBadge = document.getElementById('simActiveIndicator');
     if (simBadge) {
@@ -176,7 +157,7 @@
       });
     }
 
-    // Audio Mute / Unmute Header Control (Q6, Q13)
+    // Audio Mute / Unmute Header Control
     document.getElementById('audioToggleBtn').addEventListener('click', async (e) => {
       e.stopPropagation();
       const wasUnlocked = MonitorAudio.isUnlocked();
@@ -186,7 +167,6 @@
         appState.settings.audio.enabled = true;
         appState.settings.audio.muted = false;
       } else if (!wasUnlocked && !appState.settings.audio.muted) {
-        // First click when locked simply unlocks audio without muting
         appState.settings.audio.muted = false;
       } else {
         appState.settings.audio.muted = !appState.settings.audio.muted;
@@ -195,15 +175,7 @@
       refreshView();
     });
 
-    // Manual Refresh Button with 5s cooldown (Q13)
-    document.getElementById('manualRefreshBtn').addEventListener('click', () => {
-      const now = Date.now();
-      if (now - lastManualRefreshMs < 5000) return;
-      lastManualRefreshMs = now;
-      pollStatus(true);
-    });
-
-    // Fullscreen Mode Toggle (Q13)
+    // Fullscreen Mode Toggle
     const fsBtn = document.getElementById('fullscreenBtn');
     const updateFsLabel = () => {
       const active = Boolean(document.fullscreenElement);
@@ -223,9 +195,9 @@
     });
     document.addEventListener('fullscreenchange', updateFsLabel);
 
-    // Auto-Reconnect when network comes back online (Q13)
+    // Auto-Reconnect when network comes back online
     window.addEventListener('online', () => {
-      pollStatus(true);
+      pollStatus();
     });
     window.addEventListener('offline', () => {
       fetchHealth.fetchError = 'BROWSER_OFFLINE';
@@ -244,7 +216,7 @@
       countdownSeconds -= 1;
       if (countdownSeconds <= 0) {
         countdownSeconds = appState.settings.refreshIntervalSeconds;
-        pollStatus(false);
+        pollStatus();
       }
       if (countdownEl) {
         countdownEl.textContent = MonitorClock.formatCountdown(countdownSeconds);
@@ -258,14 +230,6 @@
 
   // Initialize Modals & Boot Application
   MonitorModals.init(appState, {
-    onAcknowledge(serviceId, operatorName) {
-      if (!appState.activePayload) return;
-      const svc = appState.activePayload.services.find((s) => s.id === serviceId);
-      if (svc) {
-        MonitorStorage.acknowledgeService(appState.settings, svc, operatorName);
-        refreshView();
-      }
-    },
     onSettingsUpdated() {
       refreshView();
     },
@@ -275,10 +239,6 @@
     },
     onRunSimulation(mode) {
       appState.simulationMode = mode;
-      if (mode) {
-        delete appState.settings.acknowledgements['pccw'];
-        delete appState.settings.acknowledgements['whatsapp'];
-      }
       refreshView();
     },
     async onLoadHistory() {
@@ -288,6 +248,6 @@
 
   setupToolbarAndEvents();
   startTimers();
-  pollStatus(false);
+  pollStatus();
   fetchHistoryData();
 })();
