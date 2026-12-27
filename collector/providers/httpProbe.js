@@ -51,8 +51,8 @@ async function probeHttpEndpoints(urls) {
   for (const url of urls) {
     const { res, latencyMs, error } = await fetchWithRetry(url, { timeoutMs: 9000 }, 2);
     if (res) {
-      // HTTP 2xx, 3xx, or 401/403/405/429 on anti-bot login walls still proves TLS + origin HTTP server is alive
-      const alive = (res.status >= 200 && res.status < 400) || [401, 403, 405].includes(res.status);
+      // HTTP 2xx, 3xx, or 401/403/405/429/466 on anti-bot login walls still proves TLS + origin HTTP server is alive
+      const alive = (res.status >= 200 && res.status < 400) || [401, 403, 405, 429, 466].includes(res.status);
       if (alive) {
         return {
           ok: true,
