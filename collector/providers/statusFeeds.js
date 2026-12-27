@@ -27,13 +27,13 @@ async function checkCloudflareFeed(feedUrl) {
         latencyMs
       };
     }
-    if (indicator === 'minor' || hkgDegraded) {
+    if (hkgDegraded) {
       return {
         available: true,
         status: 'warning',
         severity: 'warning',
-        incidentId: `cf_minor_${hkgComp ? hkgComp.status : 'global'}`,
-        message: hkgDegraded ? `Hong Kong (HKG): ${hkgComp.status.replace(/_/g, ' ')}` : desc,
+        incidentId: `cf_hkg_${hkgComp.status}`,
+        message: `Hong Kong (HKG): ${hkgComp.status.replace(/_/g, ' ')}`,
         latencyMs
       };
     }
