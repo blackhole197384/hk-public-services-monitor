@@ -1,0 +1,101 @@
+/* ==========================================================================
+   Design Tokens & Fluid 2K -> 4K Wallboard Scaling (2048x1536 to 3840x2160)
+   ========================================================================== */
+:root {
+  /* Fluid base typography: 14px on 1080p, ~18px on 2560px/2048px, 24px on 3840x2160 (4K) */
+  --root-font-size: clamp(13.5px, 0.88vw, 23px);
+
+  /* Enterprise Light Palette */
+  --bg-canvas: #F3F5F9;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #F8FAFC;
+  --border-light: #E2E8F0;
+  --border-strong: #CBD5E1;
+
+  /* Text Hierarchy */
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --text-muted: #64748B;
+  --text-caption: #94A3B8;
+
+  /* Brand & Action */
+  --accent-primary: #2563EB;
+  --accent-primary-hover: #1D4ED8;
+  --accent-soft: #EFF6FF;
+  --accent-border: #BFDBFE;
+
+  /* Canonical Status Colors */
+  --normal-text: #15803D;
+  --normal-dot: #10B981;
+  --normal-bg: #ECFDF5;
+  --normal-border: #A7F3D0;
+
+  --warn-text: #B45309;
+  --warn-dot: #F59E0B;
+  --warn-bg: #FFFBEB;
+  --warn-border: #FCD34D;
+
+  --crit-text: #B91C1C;
+  --crit-dot: #EF4444;
+  --crit-bg: #FEF2F2;
+  --crit-border: #FCA5A5;
+
+  --unknown-text: #475569;
+  --unknown-dot: #94A3B8;
+  --unknown-bg: #F1F5F9;
+  --unknown-border: #CBD5E1;
+
+  /* Radii & Shadows */
+  --radius-sm: 0.45rem;
+  --radius-md: 0.7rem;
+  --radius-lg: 0.95rem;
+  --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+  --shadow-elevated: 0 10px 25px -5px rgba(15, 23, 42, 0.12), 0 8px 10px -6px rgba(15, 23, 42, 0.08);
+
+  /* Spacing Scale (rem scales automatically with --root-font-size across 2K-4K) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: var(--root-font-size);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Kiosk mode tight viewport lock for large wallboards */
+body.kiosk-mode {
+  overflow: hidden;
+  height: 100vh;
+  user-select: none;
+}
+
+@media (min-width: 1900px) and (min-height: 1000px) {
+  body {
+    height: 100vh;
+    overflow: hidden;
+  }
+}
