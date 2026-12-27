@@ -1,5 +1,9 @@
 /* ==========================================================================
-   Crisp Inline SVG Logos & UI Icons for All 23 Services & 6 Categories
+   Company Logos & UI Icons for All 23 Services & 6 Categories
+   Logo Loading Order:
+     1. Local custom PNG in ./logos/<logoKey>.png (e.g. pccw.png, hkbn.png, hgc.png)
+     2. Remote official brand icon (Simple Icons CDN or high-res site favicon)
+     3. Built-in inline SVG badge fallback (never displays a broken image)
    ========================================================================== */
 window.MonitorIcons = (function () {
   const UI = {
@@ -24,18 +28,47 @@ window.MonitorIcons = (function () {
     social: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>'
   };
 
-  function badgeSvg(bg, fg, text, subShape) {
+  // Remote company logo URLs used automatically if ./logos/<logoKey>.png is not uploaded yet
+  const REMOTE_LOGO_URLS = {
+    pccw: 'https://www.google.com/s2/favicons?domain=pccw.com&sz=128',
+    hkbn: 'https://www.google.com/s2/favicons?domain=hkbn.net&sz=128',
+    hgc: 'https://www.google.com/s2/favicons?domain=hgc.com.hk&sz=128',
+    smartone: 'https://www.google.com/s2/favicons?domain=smartone.com&sz=128',
+    '3hk': 'https://www.google.com/s2/favicons?domain=three.com.hk&sz=128',
+    csl: 'https://www.google.com/s2/favicons?domain=hkcsl.com&sz=128',
+    cmhk: 'https://www.google.com/s2/favicons?domain=hk.chinamobile.com&sz=128',
+    m365: 'https://www.google.com/s2/favicons?domain=microsoft.com&sz=128',
+    teams: 'https://www.google.com/s2/favicons?domain=teams.microsoft.com&sz=128',
+    copilot: 'https://www.google.com/s2/favicons?domain=copilot.microsoft.com&sz=128',
+    onedrive: 'https://www.google.com/s2/favicons?domain=onedrive.live.com&sz=128',
+    aws: 'https://www.google.com/s2/favicons?domain=aws.amazon.com&sz=128',
+    azure: 'https://www.google.com/s2/favicons?domain=azure.microsoft.com&sz=128',
+    gcp: 'https://cdn.simpleicons.org/googlecloud',
+    google: 'https://cdn.simpleicons.org/google',
+    cloudflare: 'https://cdn.simpleicons.org/cloudflare',
+    gmail: 'https://cdn.simpleicons.org/gmail',
+    yahoo: 'https://www.google.com/s2/favicons?domain=mail.yahoo.com&sz=128',
+    hotmail: 'https://www.google.com/s2/favicons?domain=outlook.live.com&sz=128',
+    whatsapp: 'https://cdn.simpleicons.org/whatsapp',
+    instagram: 'https://cdn.simpleicons.org/instagram',
+    facebook: 'https://cdn.simpleicons.org/facebook',
+    threads: 'https://cdn.simpleicons.org/threads'
+  };
+
+  // Full-bleed square icons that look best edge-to-edge without inner padding
+  const FULL_BLEED_KEYS = new Set(['pccw']);
+
+  function badgeSvg(bg, fg, text) {
     return `<svg viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg">
       <rect width="36" height="36" rx="8" fill="${bg}"/>
-      ${subShape || ''}
       <text x="18" y="22.5" text-anchor="middle" font-family="Inter,Segoe UI,Arial,sans-serif" font-weight="800" font-size="12.5" fill="${fg}">${text}</text>
     </svg>`;
   }
 
-  const LOGOS = {
-    pccw: badgeSvg('#EFF6FF', '#1D4ED8', 'PC'),
+  const FALLBACK_SVGS = {
+    pccw: badgeSvg('#004791', '#FFFFFF', 'PC'),
     hkbn: badgeSvg('#ECFDF5', '#047857', 'HK'),
-    hgc: badgeSvg('#F0F9FF', '#0369A1', 'HG'),
+    hgc: badgeSvg('#FEF2F2', '#DC2626', 'HG'),
     smartone: badgeSvg('#FEF2F2', '#DC2626', 'Sm'),
     '3hk': badgeSvg('#FFF7ED', '#EA580C', '3H'),
     csl: badgeSvg('#FEFCE8', '#CA8A04', 'CS'),
@@ -58,11 +91,40 @@ window.MonitorIcons = (function () {
     threads: badgeSvg('#F1F5F9', '#0F172A', '@')
   };
 
-  function getServiceLogo(logoKey, fallbackName) {
-    if (LOGOS[logoKey]) return LOGOS[logoKey];
+  function getFallbackSvg(logoKey, fallbackName) {
+    if (FALLBACK_SVGS[logoKey]) return FALLBACK_SVGS[logoKey];
     const abbr = String(fallbackName || 'SV').slice(0, 2).toUpperCase();
     return badgeSvg('#EFF6FF', '#1E40AF', abbr);
   }
 
-  return { UI, CATEGORY, getServiceLogo };
+  function handleLogoError(imgEl) {
+    const step = imgEl.getAttribute('data-logo-step');
+    const key = imgEl.getAttribute('data-logo-key') || '';
+    const name = imgEl.getAttribute('data-logo-name') || '';
+
+    if (step === 'local' && REMOTE_LOGO_URLS[key]) {
+      imgEl.setAttribute('data-logo-step', 'remote');
+      imgEl.classList.remove('logo-bleed');
+      imgEl.src = REMOTE_LOGO_URLS[key];
+      return;
+    }
+
+    // Final fallback: swap in crisp inline SVG monogram so no broken image ever shows
+    const parent = imgEl.parentElement;
+    if (parent) {
+      parent.classList.remove('service-logo-has-img', 'service-logo-bleed');
+      parent.innerHTML = getFallbackSvg(key, name);
+    }
+  }
+
+  function getServiceLogo(logoKey, fallbackName) {
+    const safeKey = String(logoKey || '').replace(/[^a-zA-Z0-9_-]/g, '');
+    const safeName = String(fallbackName || 'Service').replace(/"/g, '&quot;');
+    const localSrc = `./logos/${safeKey}.png`;
+    const bleedCls = FULL_BLEED_KEYS.has(safeKey) ? ' logo-bleed' : '';
+
+    return `<img class="service-logo-img${bleedCls}" src="${localSrc}" alt="${safeName} logo" loading="lazy" decoding="async" data-logo-step="local" data-logo-key="${safeKey}" data-logo-name="${safeName}" onerror="window.MonitorIcons.handleLogoError(this)" />`;
+  }
+
+  return { UI, CATEGORY, getServiceLogo, handleLogoError };
 })();
