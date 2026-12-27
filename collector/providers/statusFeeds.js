@@ -15,7 +15,7 @@ async function checkCloudflareFeed(feedUrl) {
     const indicator = (data.status && data.status.indicator) || 'none';
     const desc = (data.status && data.status.description) || 'All Systems Operational';
     const hkgComp = (data.components || []).find((c) => /hong kong|\(hkg\)/i.test(c.name || ''));
-    const hkgDegraded = hkgComp && hkgComp.status && hkgComp.status !== 'operational';
+    const hkgDegraded = hkgComp && hkgComp.status && !['operational', 'under_maintenance'].includes(hkgComp.status);
 
     if (indicator === 'critical' || indicator === 'major' || (hkgComp && hkgComp.status === 'major_outage')) {
       return {
