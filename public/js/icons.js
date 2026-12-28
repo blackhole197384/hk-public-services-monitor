@@ -126,5 +126,38 @@ window.MonitorIcons = (function () {
     return `<img class="service-logo-img${bleedCls}" src="${localSrc}" alt="${safeName} logo" loading="lazy" decoding="async" data-logo-step="local" data-logo-key="${safeKey}" data-logo-name="${safeName}" onerror="window.MonitorIcons.handleLogoError(this)" />`;
   }
 
-  return { UI, CATEGORY, getServiceLogo, handleLogoError };
+  // DownDetector HK status pages opened when clicking a company logo
+  const DOWNDETECTOR_URLS = {
+      "pccw": "https://downdetector.hk/status/pccw/",
+      "hkbn": "https://downdetector.hk/status/hong-kong-broadband/",
+      "hgc": "https://downdetector.hk/status/hgc/",
+      "smartone": "https://downdetector.hk/status/smartone/",
+      "3hk": "https://downdetector.hk/status/3/",
+      "csl": "https://downdetector.hk/status/csl/",
+      "cmhk": "https://downdetector.hk/status/china-mobile/",
+      "m365": "https://downdetector.hk/status/microsoft-365/",
+      "teams": "https://downdetector.hk/status/teams/",
+      "copilot": "https://downdetector.hk/status/microsoft-copilot/",
+      "onedrive": "https://downdetector.hk/status/onedrive/",
+      "aws": "https://downdetector.hk/status/aws-amazon-web-services/",
+      "azure": "https://downdetector.hk/status/windows-azure/",
+      "gcp": "https://downdetector.hk/status/google-cloud/",
+      "google": "https://downdetector.hk/status/google/",
+      "cloudflare": "https://downdetector.hk/status/cloudflare/",
+      "gmail": "https://downdetector.hk/status/gmail/",
+      "yahoo_mail": "https://downdetector.hk/status/yahoo-mail/",
+      "hotmail": "https://downdetector.hk/status/outlook/",
+      "whatsapp": "https://downdetector.hk/status/whatsapp/",
+      "instagram": "https://downdetector.hk/status/instagram/",
+      "facebook": "https://downdetector.hk/status/facebook/",
+      "threads": "https://downdetector.hk/status/threads/"
+  };
+
+  function getDownDetectorUrl(serviceId, logoKey, fallbackName) {
+    if (DOWNDETECTOR_URLS[serviceId]) return DOWNDETECTOR_URLS[serviceId];
+    if (DOWNDETECTOR_URLS[logoKey]) return DOWNDETECTOR_URLS[logoKey];
+    return `https://downdetector.hk/search/?q=${encodeURIComponent(fallbackName || serviceId || '')}`;
+  }
+
+  return { UI, CATEGORY, getServiceLogo, handleLogoError, getDownDetectorUrl };
 })();
