@@ -14,7 +14,8 @@
       "https://www.hkt.com",
       "https://www.netvigator.com"
     ],
-    "referenceUrl": "https://radar.cloudflare.com/as4760"
+    "referenceUrl": "https://radar.cloudflare.com/as4760",
+    "downdetectorUrl": "https://downdetector.hk/status/pccw/"
   },
   {
     "id": "hkbn",
@@ -30,7 +31,8 @@
     "probeUrls": [
       "https://www.hkbn.net"
     ],
-    "referenceUrl": "https://radar.cloudflare.com/as9269"
+    "referenceUrl": "https://radar.cloudflare.com/as9269",
+    "downdetectorUrl": "https://downdetector.hk/status/hong-kong-broadband/"
   },
   {
     "id": "hgc",
@@ -45,7 +47,8 @@
     "probeUrls": [
       "https://www.hgc.com.hk"
     ],
-    "referenceUrl": "https://radar.cloudflare.com/as9304"
+    "referenceUrl": "https://radar.cloudflare.com/as9304",
+    "downdetectorUrl": "https://downdetector.hk/status/hgc/"
   },
   {
     "id": "smartone",
@@ -60,7 +63,8 @@
     "probeUrls": [
       "https://www.smartone.com"
     ],
-    "referenceUrl": "https://radar.cloudflare.com/as17924"
+    "referenceUrl": "https://radar.cloudflare.com/as17924",
+    "downdetectorUrl": "https://downdetector.hk/status/smartone/"
   },
   {
     "id": "3hk",
@@ -75,7 +79,8 @@
     "probeUrls": [
       "https://web.three.com.hk"
     ],
-    "referenceUrl": "https://radar.cloudflare.com/as10118"
+    "referenceUrl": "https://radar.cloudflare.com/as10118",
+    "downdetectorUrl": "https://downdetector.hk/status/3/"
   },
   {
     "id": "csl",
@@ -91,7 +96,8 @@
     "probeUrls": [
       "https://www.hkcsl.com"
     ],
-    "referenceUrl": "https://radar.cloudflare.com/as23875"
+    "referenceUrl": "https://radar.cloudflare.com/as23875",
+    "downdetectorUrl": "https://downdetector.hk/status/csl/"
   },
   {
     "id": "cmhk",
@@ -106,7 +112,8 @@
     "probeUrls": [
       "https://www.hk.chinamobile.com"
     ],
-    "referenceUrl": "https://radar.cloudflare.com/as9231"
+    "referenceUrl": "https://radar.cloudflare.com/as9231",
+    "downdetectorUrl": "https://downdetector.hk/status/china-mobile/"
   },
   {
     "id": "m365",
@@ -120,7 +127,8 @@
       "https://login.microsoftonline.com/common/v2.0/.well-known/openid-configuration",
       "https://portal.office.com"
     ],
-    "referenceUrl": "https://status.cloud.microsoft/"
+    "referenceUrl": "https://status.cloud.microsoft/",
+    "downdetectorUrl": "https://downdetector.hk/status/microsoft-365/"
   },
   {
     "id": "teams",
@@ -133,7 +141,8 @@
     "probeUrls": [
       "https://teams.microsoft.com"
     ],
-    "referenceUrl": "https://status.cloud.microsoft/"
+    "referenceUrl": "https://status.cloud.microsoft/",
+    "downdetectorUrl": "https://downdetector.hk/status/teams/"
   },
   {
     "id": "copilot",
@@ -146,7 +155,8 @@
     "probeUrls": [
       "https://copilot.microsoft.com"
     ],
-    "referenceUrl": "https://status.cloud.microsoft/"
+    "referenceUrl": "https://status.cloud.microsoft/",
+    "downdetectorUrl": "https://downdetector.hk/status/microsoft-copilot/"
   },
   {
     "id": "onedrive",
@@ -159,7 +169,8 @@
     "probeUrls": [
       "https://onedrive.live.com"
     ],
-    "referenceUrl": "https://status.cloud.microsoft/"
+    "referenceUrl": "https://status.cloud.microsoft/",
+    "downdetectorUrl": "https://downdetector.hk/status/onedrive/"
   },
   {
     "id": "aws",
@@ -173,7 +184,8 @@
       "https://aws.amazon.com",
       "https://health.aws.amazon.com/health/status"
     ],
-    "referenceUrl": "https://health.aws.amazon.com/health/status"
+    "referenceUrl": "https://health.aws.amazon.com/health/status",
+    "downdetectorUrl": "https://downdetector.hk/status/aws-amazon-web-services/"
   },
   {
     "id": "azure",
@@ -186,7 +198,8 @@
     "probeUrls": [
       "https://azure.microsoft.com"
     ],
-    "referenceUrl": "https://azure.status.microsoft/"
+    "referenceUrl": "https://azure.status.microsoft/",
+    "downdetectorUrl": "https://downdetector.hk/status/windows-azure/"
   },
   {
     "id": "gcp",
@@ -199,7 +212,8 @@
     "probeUrls": [
       "https://cloud.google.com"
     ],
-    "referenceUrl": "https://status.cloud.google.com/"
+    "referenceUrl": "https://status.cloud.google.com/",
+    "downdetectorUrl": "https://downdetector.hk/status/google-cloud/"
   },
   {
     "id": "google",
@@ -213,7 +227,8 @@
       "https://www.google.com.hk",
       "https://www.google.com"
     ],
-    "referenceUrl": "https://status.search.google.com/"
+    "referenceUrl": "https://status.search.google.com/",
+    "downdetectorUrl": "https://downdetector.hk/status/google/"
   },
   {
     "id": "cloudflare",
@@ -226,7 +241,8 @@
     "probeUrls": [
       "https://1.1.1.1"
     ],
-    "referenceUrl": "https://www.cloudflarestatus.com/"
+    "referenceUrl": "https://www.cloudflarestatus.com/",
+    "downdetectorUrl": "https://downdetector.hk/status/cloudflare/"
   },
   {
     "id": "gmail",
@@ -242,7 +258,8 @@
     ],
     "tlsHost": "imap.gmail.com",
     "tlsPort": 993,
-    "referenceUrl": "https://www.google.com/appsstatus/dashboard/"
+    "referenceUrl": "https://www.google.com/appsstatus/dashboard/",
+    "downdetectorUrl": "https://downdetector.hk/status/gmail/"
   },
   {
     "id": "yahoo_mail",
@@ -258,7 +275,8 @@
     ],
     "tlsHost": "imap.mail.yahoo.com",
     "tlsPort": 993,
-    "referenceUrl": "https://mail.yahoo.com/"
+    "referenceUrl": "https://mail.yahoo.com/",
+    "downdetectorUrl": "https://downdetector.hk/status/yahoo-mail/"
   },
   {
     "id": "hotmail",
@@ -273,7 +291,8 @@
     ],
     "tlsHost": "outlook.office365.com",
     "tlsPort": 993,
-    "referenceUrl": "https://status.cloud.microsoft/"
+    "referenceUrl": "https://status.cloud.microsoft/",
+    "downdetectorUrl": "https://downdetector.hk/status/outlook/"
   },
   {
     "id": "whatsapp",
@@ -288,7 +307,8 @@
       "https://web.whatsapp.com",
       "https://www.whatsapp.com"
     ],
-    "referenceUrl": "https://metastatus.com/"
+    "referenceUrl": "https://metastatus.com/",
+    "downdetectorUrl": "https://downdetector.hk/status/whatsapp/"
   },
   {
     "id": "instagram",
@@ -302,7 +322,8 @@
     "probeUrls": [
       "https://www.instagram.com"
     ],
-    "referenceUrl": "https://metastatus.com/"
+    "referenceUrl": "https://metastatus.com/",
+    "downdetectorUrl": "https://downdetector.hk/status/instagram/"
   },
   {
     "id": "facebook",
@@ -316,7 +337,8 @@
     "probeUrls": [
       "https://www.facebook.com"
     ],
-    "referenceUrl": "https://metastatus.com/"
+    "referenceUrl": "https://metastatus.com/",
+    "downdetectorUrl": "https://downdetector.hk/status/facebook/"
   },
   {
     "id": "threads",
@@ -330,6 +352,7 @@
     "probeUrls": [
       "https://www.threads.net"
     ],
-    "referenceUrl": "https://metastatus.com/"
+    "referenceUrl": "https://metastatus.com/",
+    "downdetectorUrl": "https://downdetector.hk/status/threads/"
   }
 ]
