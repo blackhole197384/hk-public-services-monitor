@@ -205,9 +205,11 @@ window.MonitorRenderer = (function () {
           metaText += ` · ${svc.message}`;
         }
 
+        const ddUrl = svc.downdetectorUrl || MonitorIcons.getDownDetectorUrl(svc.id, svc.logoKey, svc.name);
+
         return `<div class="${cardCls}" data-service-id="${escapeHtml(svc.id)}">
           <div class="service-left">
-            <div class="service-logo" aria-hidden="true">${MonitorIcons.getServiceLogo(svc.logoKey, svc.name)}</div>
+            <a class="service-logo service-logo-link" href="${escapeHtml(ddUrl)}" target="_blank" rel="noopener noreferrer" title="Open DownDetector HK for ${escapeHtml(svc.name)}" aria-label="Open DownDetector HK status page for ${escapeHtml(svc.name)}">${MonitorIcons.getServiceLogo(svc.logoKey, svc.name)}</a>
             <div class="service-info">
               <div class="service-name-row">
                 <span class="service-name">${escapeHtml(svc.name)}</span>
