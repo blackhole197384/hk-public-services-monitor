@@ -130,7 +130,7 @@ window.MonitorIcons = (function () {
   const DOWNDETECTOR_URLS = {
       "pccw": "https://downdetector.hk/status/pccw/",
       "hkbn": "https://downdetector.hk/status/hong-kong-broadband/",
-      "hgc": "https://downdetector.hk/status/hgc/",
+      "hgc": "https://downdetector.hk/status/hgc_broadband/",
       "smartone": "https://downdetector.hk/status/smartone/",
       "3hk": "https://downdetector.hk/status/3/",
       "csl": "https://downdetector.hk/status/csl/",
@@ -138,7 +138,7 @@ window.MonitorIcons = (function () {
       "m365": "https://downdetector.hk/status/microsoft-365/",
       "teams": "https://downdetector.hk/status/teams/",
       "copilot": "https://downdetector.hk/status/microsoft-copilot/",
-      "onedrive": "https://downdetector.hk/status/onedrive/",
+      "onedrive": "https://downdetector.hk/status/microsoftonedrive/",
       "aws": "https://downdetector.hk/status/aws-amazon-web-services/",
       "azure": "https://downdetector.hk/status/windows-azure/",
       "gcp": "https://downdetector.hk/status/google-cloud/",
