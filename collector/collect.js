@@ -475,7 +475,8 @@ async function main() {
         lastKnownAt,
         errorCode: current.errorCode,
         latencyMs: current.latencyMs,
-        referenceUrl: svc.referenceUrl
+        referenceUrl: svc.referenceUrl,
+        downdetectorUrl: svc.downdetectorUrl || null
       };
     })
   );
