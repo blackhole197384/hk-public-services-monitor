@@ -48,7 +48,7 @@
       "https://www.hgc.com.hk"
     ],
     "referenceUrl": "https://radar.cloudflare.com/as9304",
-    "downdetectorUrl": "https://downdetector.hk/status/hgc/"
+    "downdetectorUrl": "https://downdetector.hk/status/hgc_broadband/"
   },
   {
     "id": "smartone",
@@ -170,7 +170,7 @@
       "https://onedrive.live.com"
     ],
     "referenceUrl": "https://status.cloud.microsoft/",
-    "downdetectorUrl": "https://downdetector.hk/status/onedrive/"
+    "downdetectorUrl": "https://downdetector.hk/status/microsoftonedrive/"
   },
   {
     "id": "aws",
